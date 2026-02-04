@@ -18,11 +18,10 @@ export async function GET(request: NextRequest) {
   const budgetMax = searchParams.get('budgetMax')
   const mileageMax = searchParams.get('mileageMax')
   
-  // SQLite uses LIKE for case-insensitive contains (default behavior)
-  if (make) where.make = { contains: make }
-  if (model) where.model = { contains: model }
-  if (bodyStyle) where.bodyStyle = { contains: bodyStyle }
-  if (damageType) where.damageType = { contains: damageType }
+  if (make) where.make = { contains: make, mode: 'insensitive' }
+  if (model) where.model = { contains: model, mode: 'insensitive' }
+  if (bodyStyle) where.bodyStyle = { contains: bodyStyle, mode: 'insensitive' }
+  if (damageType) where.damageType = { contains: damageType, mode: 'insensitive' }
   if (state) where.locationState = state
   
   if (yearMin || yearMax) {
