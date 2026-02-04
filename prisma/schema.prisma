@@ -6,7 +6,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -29,15 +29,15 @@ model Vehicle {
   damageType      String?   // Front End, Rear End, Side, etc.
   damageSecondary String?
   saleStatus      String?   // On Approval, Pure Sale, etc.
-  currentBid      Decimal?  @db.Decimal(10, 2)
-  buyNowPrice     Decimal?  @db.Decimal(10, 2)
+  currentBid      Float?
+  buyNowPrice     Float?
   saleDate        DateTime?
   locationName    String?   // Auction yard name
   locationCity    String?
   locationState   String?
   locationZip     String?
-  latitude        Decimal?  @db.Decimal(10, 7)
-  longitude       Decimal?  @db.Decimal(10, 7)
+  latitude        Float?
+  longitude       Float?
   imageUrl        String?
   detailUrl       String?
   source          String    @default("copart") // copart, iaai
@@ -74,15 +74,15 @@ model SavedSearch {
   user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   name          String?   // User-friendly name for this search
   
-  // Search criteria
-  makes         String[]  // Can search multiple makes
-  models        String[]
+  // Search criteria (stored as JSON strings for SQLite compatibility)
+  makes         String?   // JSON array of makes
+  models        String?   // JSON array of models
   yearMin       Int?
   yearMax       Int?
-  budgetMin     Decimal?  @db.Decimal(10, 2)
-  budgetMax     Decimal?  @db.Decimal(10, 2)
-  bodyStyles    String[]
-  damageTypes   String[]
+  budgetMin     Float?
+  budgetMax     Float?
+  bodyStyles    String?   // JSON array
+  damageTypes   String?   // JSON array
   locationState String?
   locationZip   String?
   radiusMiles   Int?      // Search radius from zip
@@ -105,14 +105,14 @@ model BidRequest {
   vehicleId     String
   vehicle       Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
   
-  maxBid        Decimal   @db.Decimal(10, 2)
+  maxBid        Float
   notes         String?   // Special instructions
-  status        BidRequestStatus @default(PENDING)
+  status        String    @default("PENDING") // PENDING, APPROVED, BIDDING, WON, LOST, CANCELLED
   
   // Admin tracking
   assignedTo    String?   // Admin handling this request
   adminNotes    String?
-  finalBid      Decimal?  @db.Decimal(10, 2)
+  finalBid      Float?
   outcome       String?   // Won, Lost, Cancelled, etc.
   
   createdAt     DateTime  @default(now())
@@ -121,15 +121,6 @@ model BidRequest {
   @@index([userId])
   @@index([vehicleId])
   @@index([status])
-}
-
-enum BidRequestStatus {
-  PENDING     // User submitted, not yet reviewed
-  APPROVED    // Admin approved, will bid
-  BIDDING     // Currently bidding
-  WON         // Won the auction
-  LOST        // Lost the auction
-  CANCELLED   // User or admin cancelled
 }
 
 // CSV import tracking
