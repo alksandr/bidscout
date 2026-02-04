@@ -1,0 +1,150 @@
+// BidScout - Vehicle Auction Aggregator
+// Database schema for Copart/IAAI auction data
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Auction vehicles from Copart CSV
+model Vehicle {
+  id              String    @id @default(cuid())
+  lotNumber       String    @unique  // Copart lot number
+  vin             String?
+  year            Int?
+  make            String
+  model           String
+  trim            String?
+  bodyStyle       String?   // Sedan, SUV, Truck, etc.
+  color           String?
+  engineType      String?   // Gas, Diesel, Electric, Hybrid
+  transmission    String?
+  driveType       String?   // FWD, RWD, AWD, 4WD
+  odometer        Int?
+  odometerStatus  String?   // Actual, Exempt, Not Actual
+  damageType      String?   // Front End, Rear End, Side, etc.
+  damageSecondary String?
+  saleStatus      String?   // On Approval, Pure Sale, etc.
+  currentBid      Decimal?  @db.Decimal(10, 2)
+  buyNowPrice     Decimal?  @db.Decimal(10, 2)
+  saleDate        DateTime?
+  locationName    String?   // Auction yard name
+  locationCity    String?
+  locationState   String?
+  locationZip     String?
+  latitude        Decimal?  @db.Decimal(10, 7)
+  longitude       Decimal?  @db.Decimal(10, 7)
+  imageUrl        String?
+  detailUrl       String?
+  source          String    @default("copart") // copart, iaai
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  
+  bidRequests     BidRequest[]
+  
+  @@index([make, model])
+  @@index([year])
+  @@index([locationState])
+  @@index([currentBid])
+  @@index([saleDate])
+}
+
+// User accounts
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  phone         String?
+  passwordHash  String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  savedSearches SavedSearch[]
+  bidRequests   BidRequest[]
+}
+
+// Saved search criteria
+model SavedSearch {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String?   // User-friendly name for this search
+  
+  // Search criteria
+  makes         String[]  // Can search multiple makes
+  models        String[]
+  yearMin       Int?
+  yearMax       Int?
+  budgetMin     Decimal?  @db.Decimal(10, 2)
+  budgetMax     Decimal?  @db.Decimal(10, 2)
+  bodyStyles    String[]
+  damageTypes   String[]
+  locationState String?
+  locationZip   String?
+  radiusMiles   Int?      // Search radius from zip
+  
+  // Notification settings
+  notifyEmail   Boolean   @default(false)
+  notifySms     Boolean   @default(false)
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([userId])
+}
+
+// Bid requests from users
+model BidRequest {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vehicleId     String
+  vehicle       Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  
+  maxBid        Decimal   @db.Decimal(10, 2)
+  notes         String?   // Special instructions
+  status        BidRequestStatus @default(PENDING)
+  
+  // Admin tracking
+  assignedTo    String?   // Admin handling this request
+  adminNotes    String?
+  finalBid      Decimal?  @db.Decimal(10, 2)
+  outcome       String?   // Won, Lost, Cancelled, etc.
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@index([userId])
+  @@index([vehicleId])
+  @@index([status])
+}
+
+enum BidRequestStatus {
+  PENDING     // User submitted, not yet reviewed
+  APPROVED    // Admin approved, will bid
+  BIDDING     // Currently bidding
+  WON         // Won the auction
+  LOST        // Lost the auction
+  CANCELLED   // User or admin cancelled
+}
+
+// CSV import tracking
+model ImportLog {
+  id             String    @id @default(cuid())
+  source         String    // copart, iaai
+  filename       String?
+  recordCount    Int
+  newRecords     Int
+  updatedRecords Int
+  deletedRecords Int
+  status         String    // success, partial, failed
+  errorMessage   String?
+  startedAt      DateTime
+  completedAt    DateTime?
+  
+  @@index([source, startedAt])
+}
