@@ -2,6 +2,7 @@ import Link from 'next/link'
 import prisma from '@/lib/db'
 import { formatCurrency, formatNumber, formatDate } from '@/lib/utils'
 import { notFound } from 'next/navigation'
+import BidRequestForm from '@/components/BidRequestForm'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -153,12 +154,15 @@ export default async function VehiclePage({ params }: PageProps) {
               </div>
             </div>
 
-            {/* Action buttons */}
+            {/* Bid Request */}
+            <BidRequestForm
+              vehicleId={vehicle.id}
+              currentBid={vehicle.currentBid}
+              vehicleName={title}
+            />
+
+            {/* Actions */}
             <div className="bg-white rounded-lg shadow p-6 space-y-3">
-              <button className="w-full bg-blue-600 text-white py-3 px-6 rounded-md font-semibold hover:bg-blue-700 transition-colors">
-                Request Bid
-              </button>
-              
               <button className="w-full border border-gray-300 text-gray-700 py-3 px-6 rounded-md font-semibold hover:bg-gray-50 transition-colors">
                 Save Vehicle
               </button>
