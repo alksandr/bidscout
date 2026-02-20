@@ -21,6 +21,12 @@ export default function UserMenu() {
 
   return (
     <div className="flex items-center gap-3">
+      <Link href="/saved-searches" className="text-gray-400 hover:text-white text-sm px-2 py-1 rounded hover:bg-gray-800 transition-colors">
+        🔔 Saved
+      </Link>
+      <Link href="/bids" className="text-gray-400 hover:text-white text-sm px-2 py-1 rounded hover:bg-gray-800 transition-colors">
+        Bids
+      </Link>
       <span className="text-gray-400 text-sm">{session.user?.name || session.user?.email}</span>
       <button onClick={() => signOut()} className="text-gray-500 hover:text-gray-300 text-sm px-2 py-1 rounded hover:bg-gray-800 transition-colors">
         Sign Out

@@ -4,6 +4,7 @@ import SearchForm from '@/components/SearchForm'
 import FilterSidebar from '@/components/FilterSidebar'
 import VehicleGrid from '@/components/VehicleGrid'
 import SortDropdown from '@/components/SortDropdown'
+import SaveSearchButton from '@/components/SaveSearchButton'
 import prisma from '@/lib/db'
 import { Decimal } from '@prisma/client/runtime/library'
 
@@ -297,8 +298,12 @@ export default async function SearchPage({
                 )}
               </div>
               
-              {/* Sort dropdown */}
-              <SortDropdown currentSort={params.sort} />
+              <div className="flex items-center gap-3">
+                <Suspense fallback={null}>
+                  <SaveSearchButton />
+                </Suspense>
+                <SortDropdown currentSort={params.sort} />
+              </div>
             </div>
 
             {/* Vehicle grid */}
