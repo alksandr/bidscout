@@ -117,6 +117,12 @@ export default function Home() {
             Browse Vehicles
           </a>
           <a
+            href="/analytics"
+            className="bg-gray-800 text-white px-8 py-3 rounded-md font-semibold hover:bg-gray-700 transition-colors"
+          >
+            📊 Market Analytics
+          </a>
+          <a
             href="/register"
             className="border border-gray-300 text-gray-700 px-8 py-3 rounded-md font-semibold hover:bg-gray-50 transition-colors"
           >
