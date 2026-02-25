@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "watcher": "tsx src/services/copart/watcher.ts",
+    "import:watch": "tsx src/services/copart/watcher.ts ./imports"
   },
   "dependencies": {
     "@prisma/client": "^5.22.0",
@@ -17,6 +19,7 @@
     "prisma": "^5.22.0",
     "react": "19.2.3",
     "react-dom": "19.2.3",
+    "resend": "^6.9.2",
     "tailwind-merge": "^3.4.0"
   },
   "devDependencies": {

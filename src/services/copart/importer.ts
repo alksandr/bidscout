@@ -6,6 +6,7 @@
 
 import prisma from '@/lib/db'
 import { parseCopartCSV, CopartVehicle } from './csv-parser'
+import { dispatchNotifications } from '../notifications/dispatcher'
 
 export interface ImportResult {
   success: boolean
@@ -52,13 +53,14 @@ export async function importCopartCSV(
   let newRecords = 0
   let updatedRecords = 0
   
-  // Get existing lot numbers for comparison
-  const existingLots = new Set(
+  // Get existing vehicles for comparison (including current prices)
+  const existingVehicles = new Map(
     (await prisma.vehicle.findMany({
       where: { source: 'copart' },
-      select: { lotNumber: true },
-    })).map(v => v.lotNumber)
+      select: { lotNumber: true, id: true, currentBid: true, buyNowPrice: true },
+    })).map(v => [v.lotNumber, v])
   )
+  const existingLots = new Set(existingVehicles.keys())
   
   const importedLots = new Set<string>()
   
@@ -72,8 +74,9 @@ export async function importCopartCSV(
         importedLots.add(vehicle.lotNumber)
         
         const isNew = !existingLots.has(vehicle.lotNumber)
+        const existing = existingVehicles.get(vehicle.lotNumber)
         
-        await prisma.vehicle.upsert({
+        const result = await prisma.vehicle.upsert({
           where: { lotNumber: vehicle.lotNumber },
           create: {
             ...vehicle,
@@ -84,6 +87,21 @@ export async function importCopartCSV(
             updatedAt: new Date(),
           },
         })
+        
+        // Record price history if bid or buyNow changed
+        const bidChanged = existing && String(existing.currentBid) !== String(vehicle.currentBid)
+        const buyNowChanged = existing && String(existing.buyNowPrice) !== String(vehicle.buyNowPrice)
+        
+        if (isNew || bidChanged || buyNowChanged) {
+          await prisma.priceHistory.create({
+            data: {
+              vehicleId: result.id,
+              bid: vehicle.currentBid ?? null,
+              buyNow: vehicle.buyNowPrice ?? null,
+              source: 'import',
+            },
+          })
+        }
         
         if (isNew) {
           newRecords++
@@ -112,6 +130,12 @@ export async function importCopartCSV(
     }
   }
   
+  // Dispatch notifications (price alerts + saved search matches)
+  // Run async — don't block the import result
+  dispatchNotifications(startedAt).catch(err =>
+    console.error('[importer] Notification dispatch failed:', err)
+  )
+
   // Log the import
   await prisma.importLog.create({
     data: {

@@ -3,6 +3,7 @@ import prisma from '@/lib/db'
 import { formatCurrency, formatNumber, formatDate } from '@/lib/utils'
 import { notFound } from 'next/navigation'
 import BidRequestForm from '@/components/BidRequestForm'
+import PriceHistoryChart from '@/components/PriceHistoryChart'
 
 interface PageProps {
   params: Promise<{ id: string }>
@@ -153,6 +154,9 @@ export default async function VehiclePage({ params }: PageProps) {
                 )}
               </div>
             </div>
+
+            {/* Price History */}
+            <PriceHistoryChart vehicleId={vehicle.id} />
 
             {/* Bid Request */}
             <BidRequestForm

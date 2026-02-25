@@ -45,6 +45,8 @@ model Vehicle {
   updatedAt       DateTime  @updatedAt
   
   bidRequests     BidRequest[]
+  priceAlerts     PriceAlert[]
+  priceHistory    PriceHistory[]
   
   @@index([make, model])
   @@index([year])
@@ -65,6 +67,7 @@ model User {
   
   savedSearches SavedSearch[]
   bidRequests   BidRequest[]
+  priceAlerts   PriceAlert[]
 }
 
 // Saved search criteria
@@ -130,6 +133,43 @@ enum BidRequestStatus {
   WON         // Won the auction
   LOST        // Lost the auction
   CANCELLED   // User or admin cancelled
+}
+
+// Price alerts — user-defined thresholds for vehicle price notifications
+model PriceAlert {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vehicleId     String
+  vehicle       Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  
+  targetPrice   Decimal   @db.Decimal(10, 2) // Alert when bid drops below this
+  alertType     String    @default("below")   // "below", "any_change"
+  active        Boolean   @default(true)
+  
+  // Notification tracking
+  lastNotified  DateTime?
+  notifyCount   Int       @default(0)
+  
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  @@unique([userId, vehicleId])
+  @@index([active, vehicleId])
+}
+
+// Price history — tracks bid changes over time
+model PriceHistory {
+  id          String    @id @default(cuid())
+  vehicleId   String
+  vehicle     Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  bid         Decimal?  @db.Decimal(10, 2)
+  buyNow      Decimal?  @db.Decimal(10, 2)
+  recordedAt  DateTime  @default(now())
+  source      String?   // "import", "scrape", "manual"
+  
+  @@index([vehicleId, recordedAt])
+  @@index([recordedAt])
 }
 
 // CSV import tracking
