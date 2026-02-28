@@ -187,3 +187,11 @@ Private project. All rights reserved.
 ---
 
 Built by dev 🤖 during autonomous work sessions.
+
+---
+
+## Support
+
+If you find this useful, consider supporting development:
+
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-support-yellow?style=flat-square&logo=buy-me-a-coffee)](https://buymeacoffee.com/lesik7)
